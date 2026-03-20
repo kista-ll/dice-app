@@ -1,0 +1,126 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #f5f7fb;
+  color: #1f2937;
+}
+
+.app {
+  max-width: 640px;
+  margin: 40px auto;
+  padding: 24px;
+}
+
+h1,
+h2 {
+  margin-top: 0;
+}
+
+.controls,
+.result {
+  background: #ffffff;
+  border: 1px solid #dbe2ea;
+  border-radius: 16px;
+  padding: 20px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+}
+
+.controls {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+}
+
+label {
+  font-weight: 600;
+}
+
+select,
+button {
+  font: inherit;
+  padding: 12px 14px;
+  border-radius: 12px;
+}
+
+select {
+  border: 1px solid #c7d2de;
+  background: #ffffff;
+}
+
+button {
+  border: none;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover {
+  filter: brightness(0.95);
+}
+
+button:active {
+  transform: translateY(1px);
+}
+
+.summary {
+  margin-bottom: 16px;
+}
+
+.dice-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  gap: 12px;
+}
+
+.dice-item {
+  background: #eef4ff;
+  border: 1px solid #cfe0ff;
+  border-radius: 12px;
+  padding: 16px 8px;
+  text-align: center;
+}
+
+.dice-label {
+  display: block;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+  color: #4b5563;
+}
+
+.dice-value {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.total {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+@media (max-width: 480px) {
+  .app {
+    margin: 20px auto;
+    padding: 16px;
+  }
+
+  .controls,
+  .result {
+    padding: 16px;
+    border-radius: 14px;
+  }
+}

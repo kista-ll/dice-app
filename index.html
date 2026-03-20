@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>サイコロアプリ</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <h1>サイコロアプリ</h1>
+
+    <section class="controls" aria-label="サイコロ設定">
+      <div class="field">
+        <label for="diceCount">サイコロの数</label>
+        <select id="diceCount" name="diceCount"></select>
+      </div>
+
+      <div class="field">
+        <label for="diceSides">面の数</label>
+        <select id="diceSides" name="diceSides"></select>
+      </div>
+
+      <button id="rollButton" type="button">振る</button>
+    </section>
+
+    <section class="result" aria-live="polite">
+      <h2>結果</h2>
+      <p id="summary" class="summary">サイコロを振ってください</p>
+      <ul id="diceList" class="dice-list"></ul>
+      <p id="total" class="total"></p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
