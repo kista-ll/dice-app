@@ -470,20 +470,26 @@ function createDie(sides, position) {
   };
 }
 
-function clearDice() {
-  for (const die of animationState.dice) {
-    diceGroup.remove(die.mesh);
-    die.mesh.geometry.dispose();
+function disposeObject3D(object) {
+  object.traverse((child) => {
+    if (child.geometry) {
+      child.geometry.dispose();
+    }
 
-    if (Array.isArray(die.mesh.material)) {
-      for (const material of die.mesh.material) {
+    if (child.material) {
+      const materials = Array.isArray(child.material) ? child.material : [child.material];
+      for (const material of materials) {
         if (material.map) material.map.dispose();
         material.dispose();
       }
-    } else {
-      if (die.mesh.material.map) die.mesh.material.map.dispose();
-      die.mesh.material.dispose();
     }
+  });
+}
+
+function clearDice() {
+  for (const die of animationState.dice) {
+    diceGroup.remove(die.mesh);
+    disposeObject3D(die.mesh);
   }
 
   animationState.dice = [];
