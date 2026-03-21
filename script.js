@@ -238,53 +238,6 @@ function createMaterialForSides(sides) {
   });
 }
 
-function extractUniqueFaceNormals(geometry) {
-  const nonIndexed = geometry.toNonIndexed();
-  const position = nonIndexed.getAttribute("position");
-  const map = new Map();
-
-  const a = new THREE.Vector3();
-  const b = new THREE.Vector3();
-  const c = new THREE.Vector3();
-  const ab = new THREE.Vector3();
-  const ac = new THREE.Vector3();
-  const normal = new THREE.Vector3();
-
-  for (let i = 0; i < position.count; i += 3) {
-    a.fromBufferAttribute(position, i);
-    b.fromBufferAttribute(position, i + 1);
-    c.fromBufferAttribute(position, i + 2);
-
-    ab.subVectors(b, a);
-    ac.subVectors(c, a);
-    normal.crossVectors(ab, ac).normalize();
-
-    const key = [
-      Math.round(normal.x * 1000),
-      Math.round(normal.y * 1000),
-      Math.round(normal.z * 1000)
-    ].join(",");
-
-    if (!map.has(key)) {
-      map.set(key, normal.clone());
-    }
-  }
-
-  return [...map.values()];
-}
-
-function sortNormalsForStableOrder(normals) {
-  return [...normals].sort((left, right) => {
-    if (Math.abs(left.y - right.y) > 1e-6) {
-      return right.y - left.y;
-    }
-
-    const leftAngle = Math.atan2(left.z, left.x);
-    const rightAngle = Math.atan2(right.z, right.x);
-    return leftAngle - rightAngle;
-  });
-}
-
 function quaternionForFaceUp(normal, yawAngle) {
   const up = new THREE.Vector3(0, 1, 0);
   const base = new THREE.Quaternion().setFromUnitVectors(normal.clone().normalize(), up);
@@ -424,27 +377,6 @@ function createNumberSprite(text) {
   return new THREE.Sprite(
     new THREE.SpriteMaterial({ map: texture, transparent: true })
   );
-}
-
-function attachFaceLabels(mesh, sides, geometry) {
-  if (sides === 6) return;
-
-  const faces = getFaceData(geometry);
-  const grouped = sortFaceGroups(groupFacesByNormal(faces));
-
-  grouped.forEach((face, index) => {
-    const label = createNumberSprite(index + 1);
-    label.position.copy(face.center.clone().multiplyScalar(1.12));
-    label.scale.set(0.55, 0.55, 0.55);
-
-    const outward = face.normal.clone().normalize();
-    const lookTarget = label.position.clone().add(outward);
-    label.lookAt(lookTarget);
-
-    mesh.add(label);
-  });
-
-  return grouped;
 }
 
 function createDie(sides, position) {
