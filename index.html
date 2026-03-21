@@ -3,14 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>サイコロアプリ</title>
+  <title>3Dサイコロアプリ</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <main class="app">
-    <h1>サイコロアプリ</h1>
+    <header class="header">
+      <h1>3Dサイコロアプリ</h1>
+      <p class="lead">3Dで転がって止まるサイコロを、ブラウザだけで動かします。</p>
+    </header>
 
-    <section class="controls" aria-label="サイコロ設定">
+    <section class="panel controls" aria-label="サイコロ設定">
       <div class="field">
         <label for="diceCount">サイコロの数</label>
         <select id="diceCount" name="diceCount"></select>
@@ -24,7 +27,11 @@
       <button id="rollButton" type="button">振る</button>
     </section>
 
-    <section class="result" aria-live="polite">
+    <section class="panel stage-panel" aria-label="3D表示">
+      <div id="scene" class="scene"></div>
+    </section>
+
+    <section class="panel result" aria-live="polite">
       <h2>結果</h2>
       <p id="summary" class="summary">サイコロを振ってください</p>
       <ul id="diceList" class="dice-list"></ul>
@@ -32,6 +39,6 @@
     </section>
   </main>
 
-  <script src="script.js"></script>
+  <script type="module" src="script.js"></script>
 </body>
 </html>
