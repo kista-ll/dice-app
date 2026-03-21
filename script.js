@@ -294,29 +294,15 @@ function quaternionForFaceUp(normal, yawAngle) {
 
 function buildTargetQuaternionMap(sides, geometry) {
   if (sides === 6) {
-    const faceNormals = [
-      new THREE.Vector3(1, 0, 0),
-      new THREE.Vector3(-1, 0, 0),
-      new THREE.Vector3(0, 1, 0),
-      new THREE.Vector3(0, -1, 0),
-      new THREE.Vector3(0, 0, 1),
-      new THREE.Vector3(0, 0, -1)
-    ];
-
-    const resultToNormalIndex = {
-      1: 4,
-      2: 0,
-      3: 2,
-      4: 3,
-      5: 1,
-      6: 5
-    };
-
     const map = new Map();
-    for (let result = 1; result <= 6; result += 1) {
-      const normal = faceNormals[resultToNormalIndex[result]];
-      map.set(result, quaternionForFaceUp(normal, 0));
-    }
+
+    map.set(1, quaternionForFaceUp(new THREE.Vector3( 1, 0, 0), 0)); // +x
+    map.set(2, quaternionForFaceUp(new THREE.Vector3(-1, 0, 0), 0)); // -x
+    map.set(3, quaternionForFaceUp(new THREE.Vector3( 0, 1, 0), 0)); // +y
+    map.set(4, quaternionForFaceUp(new THREE.Vector3( 0,-1, 0), 0)); // -y
+    map.set(5, quaternionForFaceUp(new THREE.Vector3( 0, 0, 1), 0)); // +z
+    map.set(6, quaternionForFaceUp(new THREE.Vector3( 0, 0,-1), 0)); // -z
+
     return map;
   }
 
