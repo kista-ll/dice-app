@@ -592,7 +592,7 @@ function startRoll() {
     die.mesh.quaternion.copy(die.startQuaternion);
 
     // 停止姿勢は targetBase を基準にし、必要なら上向き軸まわりの yaw だけ加える
-    die.endQuaternion.copy(targetBase.clone().multiply(extraYaw));
+    die.endQuaternion.copy(extraYaw.clone().multiply(targetBase));
   });
 }
 
