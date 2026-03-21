@@ -292,45 +292,170 @@ function quaternionForFaceUp(normal, yawAngle) {
   return yaw.multiply(base);
 }
 
-function buildTargetQuaternionMap(sides, geometry) {
+function buildTargetQuaternionMap(sides, geometry, mesh) {
   if (sides === 6) {
     const map = new Map();
-
-    map.set(1, quaternionForFaceUp(new THREE.Vector3( 1, 0, 0), 0)); // +x
-    map.set(2, quaternionForFaceUp(new THREE.Vector3(-1, 0, 0), 0)); // -x
-    map.set(3, quaternionForFaceUp(new THREE.Vector3( 0, 1, 0), 0)); // +y
-    map.set(4, quaternionForFaceUp(new THREE.Vector3( 0,-1, 0), 0)); // -y
-    map.set(5, quaternionForFaceUp(new THREE.Vector3( 0, 0, 1), 0)); // +z
-    map.set(6, quaternionForFaceUp(new THREE.Vector3( 0, 0,-1), 0)); // -z
-
+    map.set(1, quaternionForFaceUp(new THREE.Vector3( 1, 0, 0), 0));
+    map.set(2, quaternionForFaceUp(new THREE.Vector3(-1, 0, 0), 0));
+    map.set(3, quaternionForFaceUp(new THREE.Vector3( 0, 1, 0), 0));
+    map.set(4, quaternionForFaceUp(new THREE.Vector3( 0,-1, 0), 0));
+    map.set(5, quaternionForFaceUp(new THREE.Vector3( 0, 0, 1), 0));
+    map.set(6, quaternionForFaceUp(new THREE.Vector3( 0, 0,-1), 0));
     return map;
   }
 
-  const uniqueNormals = sortNormalsForStableOrder(extractUniqueFaceNormals(geometry));
-  const map = new Map();
+  const faces = getFaceData(geometry);
+  const grouped = sortFaceGroups(groupFacesByNormal(faces));
 
-  for (let result = 1; result <= uniqueNormals.length; result += 1) {
-    map.set(result, quaternionForFaceUp(uniqueNormals[result - 1], 0));
-  }
+  // ラベル生成
+  grouped.forEach((face, index) => {
+    const label = createNumberSprite(index + 1);
+    label.position.copy(face.center.clone().multiplyScalar(1.12));
+    label.scale.set(0.55, 0.55, 0.55);
+    const lookTarget = label.position.clone().add(face.normal);
+    label.lookAt(lookTarget);
+    mesh.add(label);
+  });
+
+  const map = new Map();
+  grouped.forEach((face, index) => {
+    map.set(index + 1, quaternionForFaceUp(face.normal, 0));
+  });
 
   return map;
+}
+
+function getFaceData(geometry) {
+  const source = geometry.index ? geometry.toNonIndexed() : geometry.clone();
+  const position = source.getAttribute("position");
+
+  const a = new THREE.Vector3();
+  const b = new THREE.Vector3();
+  const c = new THREE.Vector3();
+  const ab = new THREE.Vector3();
+  const ac = new THREE.Vector3();
+  const normal = new THREE.Vector3();
+  const center = new THREE.Vector3();
+
+  const faces = [];
+
+  for (let i = 0; i < position.count; i += 3) {
+    a.fromBufferAttribute(position, i);
+    b.fromBufferAttribute(position, i + 1);
+    c.fromBufferAttribute(position, i + 2);
+
+    ab.subVectors(b, a);
+    ac.subVectors(c, a);
+    normal.crossVectors(ab, ac).normalize();
+
+    center.copy(a).add(b).add(c).multiplyScalar(1 / 3);
+
+    faces.push({
+      normal: normal.clone(),
+      center: center.clone()
+    });
+  }
+
+  return faces;
+}
+
+function groupFacesByNormal(faces) {
+  const groups = new Map();
+
+  for (const face of faces) {
+    const key = [
+      Math.round(face.normal.x * 1000),
+      Math.round(face.normal.y * 1000),
+      Math.round(face.normal.z * 1000)
+    ].join(",");
+
+    if (!groups.has(key)) {
+      groups.set(key, {
+        normal: face.normal.clone(),
+        centers: []
+      });
+    }
+
+    groups.get(key).centers.push(face.center.clone());
+  }
+
+  return [...groups.values()].map((group) => {
+    const center = new THREE.Vector3();
+    for (const value of group.centers) {
+      center.add(value);
+    }
+    center.multiplyScalar(1 / group.centers.length);
+
+    return {
+      normal: group.normal,
+      center
+    };
+  });
+}
+
+function sortFaceGroups(faceGroups) {
+  return [...faceGroups].sort((left, right) => {
+    if (Math.abs(left.normal.y - right.normal.y) > 1e-6) {
+      return right.normal.y - left.normal.y;
+    }
+
+    const leftAngle = Math.atan2(left.normal.z, left.normal.x);
+    const rightAngle = Math.atan2(right.normal.z, right.normal.x);
+    return leftAngle - rightAngle;
+  });
+}
+
+function createNumberSprite(text) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext("2d");
+
+  ctx.clearRect(0, 0, 256, 256);
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "bold 120px sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(String(text), 128, 128);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+
+  return new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: texture, transparent: true })
+  );
+}
+
+function attachFaceLabels(mesh, sides, geometry) {
+  if (sides === 6) return;
+
+  const faces = getFaceData(geometry);
+  const grouped = sortFaceGroups(groupFacesByNormal(faces));
+
+  grouped.forEach((face, index) => {
+    const label = createNumberSprite(index + 1);
+    label.position.copy(face.center.clone().multiplyScalar(1.12));
+    label.scale.set(0.55, 0.55, 0.55);
+
+    const outward = face.normal.clone().normalize();
+    const lookTarget = label.position.clone().add(outward);
+    label.lookAt(lookTarget);
+
+    mesh.add(label);
+  });
+
+  return grouped;
 }
 
 function createDie(sides, position) {
   const geometry = createGeometryForSides(sides);
   const material = createMaterialForSides(sides);
   const mesh = new THREE.Mesh(geometry, material);
+
   mesh.castShadow = true;
-  mesh.receiveShadow = false;
   mesh.position.copy(position);
 
-  const edges = new THREE.LineSegments(
-    new THREE.EdgesGeometry(geometry),
-    new THREE.LineBasicMaterial({ color: 0x475569, transparent: true, opacity: 0.55 })
-  );
-  mesh.add(edges);
-
-  const targetQuaternionMap = buildTargetQuaternionMap(sides, geometry);
+  const targetQuaternionMap = buildTargetQuaternionMap(sides, geometry, mesh);
 
   return {
     mesh,
