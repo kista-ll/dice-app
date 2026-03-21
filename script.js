@@ -1,6 +1,6 @@
 import * as THREE from "https://unpkg.com/three@0.180.0/build/three.module.js";
 
-const SUPPORTED_SIDES = [6, 8, 10, 12];
+const SUPPORTED_SIDES = [6, 8, 12];
 
 const diceCountSelect = document.getElementById("diceCount");
 const diceSidesSelect = document.getElementById("diceSides");
