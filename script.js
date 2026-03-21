@@ -465,14 +465,23 @@ function startRoll() {
     die.endPosition = die.endPosition || die.mesh.position.clone();
     die.startQuaternion.copy(die.mesh.quaternion);
 
-    const extraYaw = (Math.PI / 8) * (index % 4);
-    const extraSpin = new THREE.Quaternion().setFromEuler(new THREE.Euler(
-      Math.PI * (2 + Math.random() * 3),
-      Math.PI * (2 + Math.random() * 3) + extraYaw,
-      Math.PI * (1 + Math.random() * 2)
-    ));
+    const extraYaw = new THREE.Quaternion().setFromAxisAngle(
+      new THREE.Vector3(0, 1, 0),
+      (Math.PI / 8) * (index % 4)
+    );
 
-    die.endQuaternion.copy(extraSpin.multiply(targetBase.clone()));
+    // 開始姿勢だけランダムにする
+    die.startQuaternion.copy(
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(
+        Math.PI * Math.random() * 2,
+        Math.PI * Math.random() * 2,
+        Math.PI * Math.random() * 2
+      ))
+    );
+    die.mesh.quaternion.copy(die.startQuaternion);
+
+    // 停止姿勢は targetBase を基準にし、必要なら上向き軸まわりの yaw だけ加える
+    die.endQuaternion.copy(targetBase.clone().multiply(extraYaw));
   });
 }
 
